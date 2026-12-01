@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck patterns</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!--
+  deck-maker 패턴 견본 덱. 무대 1600x900.
+  새 덱: 이 파일을 복사해 :root 값(색, 글꼴)을 그 덱에 맞게 바꾸고, 필요한 <section> 만 남겨 글을 바꾼다.
+  넘기기: 방향키, 스페이스, 화면 좌우 클릭. F 전체 화면. G 전체 장 한눈에 보기(검수용). 주소 끝 #7 로 그 장.
+  인쇄(PDF): 브라우저 인쇄, 용지 1600x900.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* 기본 색과 글꼴 (deck-maker 기본, 네이비).
+     밝은 장이 기본: 흰 바탕, 네이비 글자, 파랑 강조. 어두운 장은 네이비 바탕, 하늘색 강조. */
+  --bg:#FFFFFF; --ink:#0B1F33; --text:#2B3642; --mute:#5F6B78; --faint:#7D8893; --rule:#D8DDE2; --panel:#F4F6F8;
+  --accent:#1F4FD8; --tint:#E3EAFB; --warn:#C2362B; --good:#1B7A4B;
+  --dbg:#0B1F33; --dink:#FFFFFF; --dtext:#E6EAEE; --dmute:#B9C4D0; --dfaint:#6E8299; --drule:#23384E; --dpanel:#132A42; --daccent:#8FA9F0;
+  --side:96px;
+  --f:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;
+}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--f);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+#deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;width:1600px;height:900px;overflow:hidden;display:none;background:var(--bg);color:var(--text);
+  word-break:keep-all;line-break:strict;letter-spacing:-.02em;
+  --a:var(--accent);--i:var(--ink);--t:var(--text);--m:var(--mute);--fa:var(--faint);--r:var(--rule);--p:var(--panel)}
+.slide.dark{background:var(--dbg);color:var(--dtext);
+  --a:var(--daccent);--i:var(--dink);--t:var(--dtext);--m:var(--dmute);--fa:var(--dfaint);--r:var(--drule);--p:var(--dpanel)}
+.slide.on{display:block}
+.L{position:absolute}
+b.a,.a{color:var(--a)}
+u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--a)}
+
+/* 공통: 제목(라벨), 아래 띠 */
+.t{position:absolute;left:var(--side);top:80px;right:var(--side);font-size:52px;line-height:70px;font-weight:800;color:var(--i);letter-spacing:-.035em;white-space:nowrap}
+.t::after{content:"";display:block;width:54px;height:5px;background:var(--a);margin-top:18px}
+.body{position:absolute;left:var(--side);right:var(--side);top:216px;height:584px}
+.band{position:absolute;left:var(--side);right:var(--side);top:836px;height:64px;border-top:1px solid var(--r);display:flex;align-items:center;gap:22px;font-size:19px;color:var(--fa)}
+.band b{color:var(--m);font-weight:600}
+.band .pg{margin-left:auto;font-family:var(--mono);font-size:20px}
+.mid{position:absolute;left:var(--side);right:var(--side);top:0;height:836px;display:flex;flex-direction:column;justify-content:center}
+.mid.c{align-items:center;text-align:center}
+
+/* 큰 숫자 공통 */
+.n{font-weight:800;letter-spacing:-.055em;line-height:.9;color:var(--i)}
+.n small{font-size:.38em;letter-spacing:-.02em;margin-left:.06em}
+
+/* 01 cover */
+.cover .k{font-size:24px;font-weight:700;letter-spacing:.06em;color:var(--a)}
+.cover h1{font-size:96px;line-height:1.16;font-weight:800;letter-spacing:-.045em;color:var(--i);margin-top:24px}
+.cover .bar{width:80px;height:5px;background:var(--a);margin:44px 0 28px}
+.cover .who{font-size:48px;font-weight:700;color:var(--a)}
+.cover .org{font-size:28px;color:var(--m);margin-top:8px}
+/* 02 intro */
+.intro .body{display:grid;grid-template-columns:520px 1fr;gap:80px;top:120px;height:660px;align-items:center}
+.intro h2{font-size:104px;font-weight:800;color:var(--i);letter-spacing:-.05em;line-height:1}
+.intro .org{font-size:32px;color:var(--m);margin-top:20px}
+.intro li{list-style:none;font-size:36px;font-weight:600;color:var(--i);padding:22px 0;border-bottom:1px solid var(--r)}
+.intro li span{color:var(--a)}
+/* 03 line: 주장, 질문 한 줄 */
+.line h2{font-size:76px;line-height:1.36;font-weight:800;letter-spacing:-.045em;color:var(--i)}
+.line .lb{font-size:36px;color:var(--m);font-weight:500;margin-bottom:22px}
+/* 04 prompt: 입력창 목업 */
+.box{display:flex;align-items:center;width:900px;height:108px;border:1.5px solid var(--r);border-radius:26px;background:var(--p);padding:0 26px 0 44px;font-size:44px;color:var(--i);font-weight:500}
+.box::after{content:"↑";margin-left:auto;width:60px;height:60px;border-radius:50%;background:var(--i);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700}
+.dark .box::after{color:var(--dbg)}
+.box i{display:inline-block;width:3px;height:52px;background:var(--a);margin-left:6px}
+.prompt h2{font-size:64px;font-weight:800;color:var(--i);margin-top:64px;letter-spacing:-.04em}
+/* 05 full: 그림 전체 */
+.full .ph{position:absolute;inset:0;background:var(--dpanel) center/cover no-repeat}
+.full .cap{position:absolute;left:var(--side);bottom:44px;font-size:24px;color:#fff;font-weight:500}
+/* 06 shot: 증거 화면 */
+.shot .frame{position:absolute;left:176px;right:176px;top:196px;bottom:64px;background:var(--p) top center/cover no-repeat;border:1px solid var(--r);border-bottom:0}
+.shot .t{left:176px}
+/* 07 num */
+.num .n{font-size:300px;color:var(--a)}
+.num p{font-size:44px;font-weight:500;color:var(--i);margin-top:44px}
+/* 08 ba: 전후 숫자 줄 */
+.ba .row{display:grid;grid-template-columns:340px 250px 100px 1fr;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--r)}
+.ba .row>span{font-size:36px;font-weight:600;color:var(--i)}
+.ba .n{font-size:104px}
+.ba .n.was{color:var(--fa)}
+.ba .arr{font-size:56px;color:var(--fa);font-weight:300}
+.ba .so{position:absolute;left:0;bottom:0;font-size:52px;font-weight:800;color:var(--i);letter-spacing:-.04em}
+/* 09 vs: 두 숫자 맞세우기 */
+.vs .body{display:grid;grid-template-columns:1fr 1fr;gap:80px;top:150px;height:640px;align-items:center;text-align:center}
+.vs .cond{font-size:32px;color:var(--m);border:1.5px solid var(--r);border-radius:20px;padding:22px 30px;display:inline-block;background:var(--p)}
+.vs .n{font-size:200px;margin-top:56px;color:var(--fa)}
+.vs .win .n{color:var(--a)}
+.vs p{font-size:34px;color:var(--i);margin-top:30px;font-weight:500}
+/* 10 slope */
+.slope svg{position:absolute;left:0;top:0;width:1600px;height:836px}
+.slope .n{position:absolute;font-size:132px}
+.slope .lo{left:300px;top:500px;color:var(--fa)}
+.slope .hi{left:960px;top:230px;color:var(--a)}
+.slope .l{position:absolute;font-size:32px;color:var(--i);font-weight:500}
+.slope .same{position:absolute;left:176px;right:176px;top:724px;border-top:2px solid var(--fa);padding-top:16px;text-align:center;font-size:38px;font-weight:700;color:var(--i)}
+/* 11 waffle: 네모 100개 */
+.waffle .body{display:grid;grid-template-columns:420px 1fr;gap:90px;align-items:center}
+.wf{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;width:420px}
+.wf i{aspect-ratio:1;background:var(--r)}
+.wf i.on{background:var(--a)}
+.waffle .n{font-size:220px;color:var(--a)}
+.waffle p{font-size:38px;color:var(--i);font-weight:500;margin-top:30px;line-height:1.4}
+/* 12 day: 타임라인 */
+.day .axis{position:absolute;left:0;right:0;top:40px;height:2px;background:var(--r)}
+.day .cols{position:absolute;left:0;right:0;top:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+.day .c{padding-top:70px;position:relative}
+.day .c::before{content:"";position:absolute;left:0;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--i)}
+.day .c::after{content:"";position:absolute;left:7px;top:8px;width:2px;height:46px;background:var(--r)}
+.day .n{font-size:88px}
+.day h3{font-size:34px;color:var(--i);font-weight:700;margin-top:26px}
+.day p{font-size:26px;color:var(--m);margin-top:10px}
+/* 13 flow: 공정 흐름 */
+.flow .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:54px;margin-top:40px}
+.flow .s{position:relative;background:var(--p);border:1px solid var(--r);border-radius:14px;padding:22px 22px 26px;height:190px}
+.flow .s em{font-style:normal;font-family:var(--mono);font-size:24px;color:var(--fa)}
+.flow .s b{display:block;font-size:30px;line-height:1.35;color:var(--i);font-weight:700;margin-top:12px}
+.flow .s+.s::before{content:"→";position:absolute;left:-42px;top:74px;font-size:30px;color:var(--a);font-weight:700}
+.flow .s.hot{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn)}
+.flow .out{display:grid;grid-template-columns:repeat(5,1fr);gap:54px;margin-top:70px;border-top:1px solid var(--r);padding-top:22px;font-size:26px;color:var(--m);text-align:center}
+.flow.gray .s:not(.hot){opacity:.38}
+/* 14 three: 세 칸 대응 + 결론 */
+.three .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;text-align:center;margin-top:10px}
+.three .pic{height:200px;background:var(--p) center/contain no-repeat;border:1px solid var(--r)}
+.three .from{font-size:28px;color:var(--m);margin-top:20px}
+.three .from::after{content:"↓";display:block;color:var(--fa);font-size:30px;margin:6px 0}
+.three .to{font-size:44px;font-weight:700;color:var(--i)}
+.three .so{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:56px;font-weight:800;color:var(--i);letter-spacing:-.04em}
+/* 15 stairs: 단계 계단 */
+.stairs .next{position:absolute;right:0;top:0;width:720px;height:240px;border:2px dashed var(--fa);padding:26px 32px;color:var(--fa)}
+.stairs .now{position:absolute;left:0;right:0;top:240px;height:280px;background:var(--p);border-top:3px solid var(--i);padding:30px 36px}
+.stairs h3{font-size:44px;font-weight:800}
+.stairs .now h3{color:var(--a)}
+.stairs .next p{font-size:30px;margin-top:14px;line-height:1.5}
+.stairs .now ul{display:flex;justify-content:space-between;list-style:none;margin-top:64px;font-size:36px;font-weight:600;color:var(--i)}
+/* 16 parts: 해부 */
+.parts .body{display:grid;grid-template-columns:460px repeat(3,1fr);gap:56px;align-items:center;text-align:center}
+.parts .whole{height:360px;background:var(--p);border:2px solid var(--i);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:var(--i)}
+.parts .pt .ic{height:200px;border:2px solid var(--fa);border-radius:10px;background:var(--p)}
+.parts .pt code{display:block;font-family:var(--mono);font-size:26px;color:var(--m);margin-top:24px}
+.parts .pt b{display:block;font-size:40px;color:var(--i);margin-top:8px}
+.parts .pt.key .ic{border-color:var(--a);border-top-width:14px}
+.parts .pt.key b{color:var(--a)}
+/* 17 src: 세 출처 표 */
+.src .row{display:grid;grid-template-columns:300px 1fr;align-items:baseline;padding:30px 0;border-bottom:1px solid var(--r)}
+.src .row span{font-size:30px;color:var(--m);font-weight:600}
+.src .row p{font-size:42px;line-height:1.4;font-weight:700;color:var(--i)}
+/* 18 def: 정의 */
+.def .lb{font-size:56px;font-weight:600;color:var(--i)}
+.def h2{font-size:136px;line-height:1.2;font-weight:800;letter-spacing:-.05em;color:var(--i);margin-top:30px}
+/* 19 sec: 간지 */
+.sec .no{font-family:var(--mono);font-size:184px;line-height:1;font-weight:500;color:var(--a);letter-spacing:-.03em}
+.sec .bar{width:80px;height:5px;background:var(--a);margin:36px 0 30px}
+.sec h2{font-size:80px;font-weight:800;color:var(--i);letter-spacing:-.045em}
+/* 20 close: 정의 되돌리기 + QR */
+.close .qr{position:absolute;right:var(--side);top:300px;width:230px;text-align:center;font-size:24px;color:var(--i);font-weight:600}
+.close .qr div{width:230px;height:230px;border:2px dashed var(--a);margin-bottom:18px}
+
+#hud{position:fixed;right:16px;bottom:12px;font:500 13px/1 var(--mono);color:rgba(255,255,255,.5);pointer-events:none;transition:opacity .6s}
+/* 검수용 한눈에 보기 */
+body.grid{overflow:auto;background:#222}
+body.grid #deck{position:static;transform:none!important;width:auto;height:auto;display:grid;grid-template-columns:repeat(4,400px);gap:12px;padding:12px}
+body.grid .slide{position:relative;display:block;zoom:.25}
+@media print{@page{size:1600px 900px;margin:0}html,body{overflow:visible;height:auto;background:none}#deck{position:static;transform:none!important;height:auto}
+  .slide{position:relative;display:block!important;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#hud{display:none}}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide dark cover" data-p="cover">
+  <div class="mid">
+    <div class="k">SESSION 03</div>
+    <h1>표지 제목은 두 줄까지,<br>줄은 손으로 나눈다</h1>
+    <div class="bar"></div>
+    <div class="who">제이킴모건</div>
+    <div class="org">소속 한 줄</div>
+  </div>
+  <div class="band"><b>2026.11.30 (월)</b><span>장소 이름</span></div>
+</section>
+
+<section class="slide intro" data-p="intro">
+  <div class="body">
+    <div><h2>이름</h2><div class="org">소속과 직함 한 줄</div></div>
+    <ul>
+      <li>실적은 <span>숫자 하나</span>를 앞세운 한 줄</li>
+      <li>세 줄까지만 쓴다</li>
+      <li>고객 목록은 <span>38곳</span>처럼 수로 줄인다</li>
+    </ul>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark line" data-p="line">
+  <div class="mid c"><h2>주장이나 질문은 한 장에 <b class="a">한 문장</b>,<br>강조색은 한 구절에만 쓴다</h2></div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark prompt" data-p="prompt">
+  <div class="mid c"><div class="box">시계 사진 만들어 줘<i></i></div><h2>몇 시가 나올까요?</h2></div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide full" data-p="full">
+  <div class="ph"></div>
+  <div class="cap">그림이 화면을 채운다. 캡션은 한 줄, 띠는 없다</div>
+</section>
+
+<section class="slide dark shot" data-p="shot">
+  <div class="t">증거 화면에는 작은 라벨만</div>
+  <div class="frame"></div>
+</section>
+
+<section class="slide dark num" data-p="num">
+  <div class="mid c"><div class="n">67<small>%</small></div><p>숫자 밑 설명은 한 줄, 스무 자 안팎</p></div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide ba" data-p="ba">
+  <div class="body" style="top:90px;height:710px">
+    <div class="row"><span>법인카드 정산</span><div class="n was">61<small>행</small></div><div class="arr">→</div><div class="n">20<small>건</small></div></div>
+    <div class="row"><span>법령 인용 검증</span><div class="n was">20<small>문장</small></div><div class="arr">→</div><div class="n">11<small>문장</small></div></div>
+    <div class="row"><span>연차 관리</span><div class="n was">40<small>명</small></div><div class="arr">→</div><div class="n">7<small>명</small></div></div>
+    <div class="so">사람이 <b class="a">확인할 것만</b> 남긴다</div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark vs" data-p="vs">
+  <div class="body">
+    <div><div class="cond">조건 가: 숫자로만 적음</div><div class="n">34<small>%</small></div><p>기준 쪽은 회색</p></div>
+    <div class="win"><div class="cond">조건 나: 그림을 같이 줌</div><div class="n">75<small>%</small></div><p>말하려는 쪽만 강조색</p></div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark slope" data-p="slope">
+  <svg viewBox="0 0 1600 836"><line x1="640" y1="590" x2="930" y2="330" stroke="var(--a)" stroke-width="4"/><circle cx="640" cy="590" r="9" fill="var(--fa)"/><circle cx="930" cy="330" r="9" fill="var(--a)"/></svg>
+  <div class="n lo">33.9<small>%</small></div><div class="l" style="left:380px;top:634px">스킬 없음</div>
+  <div class="n hi">50.5<small>%</small></div><div class="l" style="left:964px;top:366px">사람이 다듬은 스킬</div>
+  <div class="same">모델은 같음</div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide waffle" data-p="waffle">
+  <div class="t">와플 차트는 비율 하나에만</div>
+  <div class="body">
+    <div class="wf" data-on="14"></div>
+    <div><div class="n">14<small>%</small></div><p>AI 과제마다 손익 효과를<br>미리 정한 회사</p></div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark day" data-p="day">
+  <div class="t">업무 자동화 4가지</div>
+  <div class="body"><div class="axis"></div><div class="cols">
+    <div class="c"><div class="n">02:00</div><h3>드라이브 정리</h3><p>종류별 폴더로 이동</p></div>
+    <div class="c"><div class="n">07:00</div><h3>일일 리서치</h3><p>새 항목만 3줄 요약</p></div>
+    <div class="c"><div class="n">08:00</div><h3>메일 브리핑</h3><p>중요 메일 3줄 요약</p></div>
+    <div class="c"><div class="n" style="font-size:64px;line-height:80px">회의 직후</div><h3>회의록 분배</h3><p>채널에 게시</p></div>
+  </div></div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark flow" data-p="flow">
+  <div class="t">책이 만들어지는 다섯 관문</div>
+  <div class="body">
+    <div class="steps">
+      <div class="s"><em>01</em><b>자료를<br>모으고 검증</b></div>
+      <div class="s"><em>02</em><b>책의 규격을<br>정함</b></div>
+      <div class="s"><em>03</em><b>목차와<br>장별 계획</b></div>
+      <div class="s"><em>04</em><b>장을 쓰고<br>다듬음</b></div>
+      <div class="s"><em>05</em><b>전권을<br>조립하고 검증</b></div>
+    </div>
+    <div class="out"><span>자료 목록</span><span>규격 문서</span><span>목차와 계획</span><span>장 원고</span><span>완성 원고</span></div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark flow gray" data-p="flow gray (청중 참여)">
+  <div class="t">실패한 단계를 찾아보세요</div>
+  <div class="body">
+    <div class="steps">
+      <div class="s"><em>01</em><b>자료를<br>모으고 검증</b></div>
+      <div class="s"><em>02</em><b>책의 규격을<br>정함</b></div>
+      <div class="s"><em>03</em><b>목차와<br>장별 계획</b></div>
+      <div class="s hot"><em>04</em><b>장을 쓰고<br>다듬음</b></div>
+      <div class="s"><em>05</em><b>전권을<br>조립하고 검증</b></div>
+    </div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide three" data-p="three">
+  <div class="body" style="top:110px;height:690px">
+    <div class="cols">
+      <div><div class="pic"></div><div class="from">사무직 업무 예시</div><div class="to">회사 기준</div></div>
+      <div><div class="pic"></div><div class="from">책</div><div class="to">책의 규격</div></div>
+      <div><div class="pic"></div><div class="from">공공기관 쇼츠</div><div class="to">공식 가이드</div></div>
+    </div>
+    <div class="so">세 가지 모두 AI에게 <u>규칙</u>과 <u>규격</u>을 줌</div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark stairs" data-p="stairs">
+  <div class="t">AX 레벨 1과 레벨 2</div>
+  <div class="body">
+    <div class="next"><h3>레벨 2</h3><p>RAG와 경량 온톨로지<br>MCP와 거버넌스</p></div>
+    <div class="now"><h3>레벨 1</h3><ul><li>조직의 AI 리터러시</li><li>AI를 쓰는 이유에 대한 납득</li><li>개인마다 자기 도구</li></ul></div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark parts" data-p="parts">
+  <div class="t">스킬은 폴더 1개</div>
+  <div class="body">
+    <div class="whole">폴더</div>
+    <div class="pt key"><div class="ic"></div><code>SKILL.md</code><b>지침</b></div>
+    <div class="pt"><div class="ic"></div><code>scripts/</code><b>스크립트</b></div>
+    <div class="pt"><div class="ic"></div><code>references/</code><b>자원</b></div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide src" data-p="src">
+  <div class="t">세 회사가 말하는 스킬</div>
+  <div class="body">
+    <div class="row"><span>Anthropic</span><p><b class="a">지시</b>, 스크립트, 자원을 담아 필요할 때 불러오는 <u>폴더</u></p></div>
+    <div class="row"><span>OpenAI</span><p><b class="a">지시</b>, 자원, 선택 스크립트를 <u>묶어</u> 워크플로를 따르게 함</p></div>
+    <div class="row"><span>Google</span><p><b class="a">지시</b>와 에셋을 <u>묶어</u> 찾아 쓰게 만든 독립 폴더</p></div>
+  </div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark def" data-p="def">
+  <div class="mid"><div class="lb">스킬</div><h2>AI에게 주는<br><u>규칙</u>과 <u>규격표</u></h2></div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark sec" data-p="sec">
+  <div class="mid"><div class="no">02</div><div class="bar"></div><h2>간지 제목은 한 줄</h2></div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+<section class="slide dark def close" data-p="close">
+  <div class="mid"><div class="lb">스킬은</div><h2>AI에게 주는<br><u>규칙</u>과 <u>규격표</u></h2></div>
+  <div class="qr"><div></div>뉴스레터</div>
+  <div class="band"><b>행사 이름</b><span>SESSION 03</span><span class="pg"></span></div>
+</section>
+
+</div>
+<div id="hud"></div>
+<script>
+(function(){
+  var deck=document.getElementById("deck"),hud=document.getElementById("hud");
+  var S=[].slice.call(document.querySelectorAll(".slide")),cur=0;
+  S.forEach(function(s,i){var p=s.querySelector(".pg");if(p)p.textContent=(i<9?"0":"")+(i+1);});
+  [].forEach.call(document.querySelectorAll(".wf"),function(w){var n=+w.dataset.on,h="";for(var i=0;i<100;i++)h+='<i'+(i<n?' class="on"':'')+'></i>';w.innerHTML=h;});
+  function fit(){if(document.body.classList.contains("grid"))return;var k=Math.min(innerWidth/1600,innerHeight/900);
+    deck.style.transform="translate("+(innerWidth-1600*k)/2+"px,"+(innerHeight-900*k)/2+"px) scale("+k+")";}
+  function go(n){cur=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,i){s.classList.toggle("on",i===cur);});
+    hud.textContent=(cur+1)+" / "+S.length+"  "+(S[cur].dataset.p||"");hud.style.opacity=1;clearTimeout(go.t);go.t=setTimeout(function(){hud.style.opacity=0;},1800);
+    history.replaceState(null,"","#"+(cur+1));}
+  function grid(on){document.body.classList.toggle("grid",on);if(on)deck.style.transform="";else fit();}
+  addEventListener("keydown",function(e){var k=e.key;
+    if(k==="ArrowRight"||k==="ArrowDown"||k==="PageDown"||(k===" "&&!e.shiftKey)){go(cur+1);e.preventDefault();}
+    else if(k==="ArrowLeft"||k==="ArrowUp"||k==="PageUp"||(k===" "&&e.shiftKey)){go(cur-1);e.preventDefault();}
+    else if(k==="Home")go(0);else if(k==="End")go(S.length-1);
+    else if(k==="g"||k==="G")grid(!document.body.classList.contains("grid"));
+    else if(k==="f"||k==="F"){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}});
+  addEventListener("click",function(e){if(document.body.classList.contains("grid")){var s=e.target.closest(".slide");if(s){grid(false);go(S.indexOf(s));}return;}
+    go(e.clientX>innerWidth/2?cur+1:cur-1);});
+  addEventListener("resize",fit);
+  if(/[?&]grid/.test(location.search))grid(true);
+  fit();var h=parseInt(location.hash.slice(1),10);go(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
